@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kaydır Keşfet: Türk Büyükleri</title>
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#0b0b10;color:#fff;font-family:Georgia,'Times New Roman',serif;overflow:hidden}
+#feed{height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none}
+#feed::-webkit-scrollbar{display:none}
+.card{height:100%;scroll-snap-align:start;scroll-snap-stop:always;padding:56px 24px 40px;display:flex;flex-direction:column;justify-content:center;position:relative}
+.tag{align-self:flex-start;font:600 12px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.18)}
+.emoji{font-size:64px;margin:18px 0 6px}
+h2{font-size:34px;line-height:1.1}
+.years{font:14px system-ui,sans-serif;opacity:.8;margin:6px 0 16px}
+.lead{font-size:19px;line-height:1.4;margin-bottom:16px}
+ul{list-style:none;padding:0;font:15px/1.45 system-ui,sans-serif}
+li{padding:9px 12px;margin-bottom:8px;background:rgba(0,0,0,.25);border-radius:12px}
+.hint{position:absolute;bottom:14px;left:0;right:0;text-align:center;font:12px system-ui,sans-serif;opacity:.7;animation:b 1.6s infinite}
+@keyframes b{50%{transform:translateY(-5px)}}
+#top{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:0;right:0;display:flex;justify-content:space-between;padding:0 20px;font:600 12px system-ui,sans-serif;z-index:5;pointer-events:none;text-shadow:0 1px 4px #0008}
+#bar{position:fixed;top:0;left:0;height:3px;background:#fff;z-index:6;width:0}
+#intro{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 24px) 28px calc(env(safe-area-inset-bottom,0px) + 24px);background:radial-gradient(circle at 50% 20%,#27407a,#0b0b10 70%);transition:opacity .5s,transform .5s}
+#intro.gone{opacity:0;transform:translateY(-40px);pointer-events:none}
+#intro .big{font-size:72px;margin-bottom:12px}
+#intro h1{font-size:38px;line-height:1.1;margin-bottom:12px}
+#intro p{font:16px/1.5 system-ui,sans-serif;opacity:.85;max-width:320px;margin-bottom:28px}
+#intro button{font:600 17px system-ui,sans-serif;color:#0b0b10;background:#fff;border:0;border-radius:99px;padding:14px 36px;cursor:pointer}
+#intro .by{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);font:13px system-ui,sans-serif;opacity:.75}
+#intro .by b{display:block;font:600 16px Georgia,serif;opacity:1;margin-top:2px}
+</style></head><body>
+<div id="intro"><div class="big">📜</div><h1>Türk Büyükleri</h1><p>Bilgeler, bilim insanları ve ustalar. Yukarı kaydırdıkça bir sonraki isme geç.</p><button id="go">Başla</button><div class="by">Hazırlayan<b>Şerif Çadırlı</b></div></div>
+<div id="bar"></div>
+<div id="top"><span>Türk Büyükleri</span><span id="cnt"></span></div>
+<div id="feed"></div>
+<script>
+const D=[
+["Yusuf Has Hacib","Edebiyat · Devlet felsefesi","1018 – 11. yy","📜","linear-gradient(160deg,#7b2d26,#2b0f0d)","Balasagun’lu şair; Türk-İslam dünyasının ilk büyük siyasetname eseri Kutadgu Bilig’in yazarı.",["Kutadgu Bilig’i 1069-70’te yazıp Karahanlı hükümdarına sundu; “Has Hacib” unvanını aldı.","Eserde dört sembol var: Kün-Toğdı (adalet), Ay-Toldı (devlet), Öğdülmiş (akıl), Odgurmış (kanaat).","Mutluluk veren bilgi, yani “devlet nasıl yönetilir” sorusunu ele alır."]],
+["Ahmed Yesevi","Tasavvuf · Hikmet geleneği","1093 – 1166/67","🕊️","linear-gradient(160deg,#1d5c4a,#0a2219)","Türkistan’da yaşayan, Türk dünyasında manevi önderlik yapan büyük mutasavvıf.",["Hikmet adlı sade Türkçe şiirleriyle halka seslendi (Divan-ı Hikmet).","Yesevilik, Anadolu’nun Türkleşip İslamlaşmasında önemli rol oynayan alperenleri etkiledi.","Türkistan’daki külliyesi UNESCO Dünya Mirası Listesi’nde."]],
+["Ahi Evran","Esnaf teşkilatı · Ahlak","1171 – 1261","🛠️","linear-gradient(160deg,#8a5a12,#2e1c04)","Horasan doğumlu bilgin; Anadolu’da Ahilik teşkilatının temellerini atan isim.",["Kırşehir’i merkez edinip esnaf ve sanatkârı örgütledi.","Ahilik; dürüstlük, kalite ve yardımlaşma ilkelerine dayanır.","Debbağların (deri işçilerinin) piri sayılır, türbesi Kırşehir’dedir."]],
+["Mevlana Celaleddin Rumi","Mutasavvıf · Şair","1207 – 1273","🌀","linear-gradient(160deg,#27407a,#0b1330)","Belh’te doğan, Konya’da yaşayan ve dünya çapında okunan düşünür.",["Başyapıtı Mesnevi, yaklaşık 26 bin beyitten oluşur.","Mevlevilik ve sema töreni onun adıyla anılır.","Şems-i Tebrizi ile dostluğu şiirlerini derinden etkiledi."]],
+["Yunus Emre","Halk şairi · Gönül dili","~1240 – ~1320","🌿","linear-gradient(160deg,#5a7a1d,#1b2608)","Anadolu’da sade Türkçeyle yazan, sevgi ve insan odaklı şiirin simgesi.",["Aruz yerine halk ağzına yakın, yalın bir dil kullandı.","Divan ve Risaletü’n-Nushiyye eserleri ona atfedilir.","UNESCO, 1991’i “Yunus Emre ve Türkçe Yılı” ilan etti."]],
+["Harezmî","Matematik · Cebir","~780 – ~850","➗","linear-gradient(160deg,#6a2a7a,#1e0b25)","Harezm kökenli, Bağdat’ta çalışan bilgin; cebirin kurucu isimlerinden.",["“Cebir” sözü eserinin adındaki el-cebr kelimesinden gelir.","“Algoritma” sözcüğü Latinceleşmiş adından türemiştir.","Hint rakamlarının ve ondalık sistemin yayılmasına katkı sağladı."]],
+["Farabi","Filozof · Mantık · Müzik","~872 – 950","🎼","linear-gradient(160deg,#1f6a7a,#0a2228)","Farab doğumlu; Aristoteles’ten sonra “Muallim-i Sani” (İkinci Öğretmen) diye anıldı.",["Mantık, siyaset, felsefe ve müzik alanlarında eserler verdi.","El-Medinetü’l-Fazıla ile ideal bir toplum modeli tasarladı.","Kitabü’l-Musiki el-Kebir, müzik teorisinin önemli kaynağıdır."]],
+["Biruni","Astronomi · Coğrafya","973 – 1048","🌍","linear-gradient(160deg,#7a4b1f,#25140a)","Harezm’de doğan, ansiklopedik bilgisiyle tanınan bilim insanı.",["Dünyanın çevresini ölçmek için özgün bir yöntem geliştirdi.","Hindistan üzerine yazdığı eser, ilk kapsamlı kültür incelemelerinden biridir.","Gazneli Mahmud’un sarayında çalıştı; Kanun-ı Mesudi’yi yazdı."]],
+["İbn-i Sina","Tıp · Felsefe","980 – 1037","⚕️","linear-gradient(160deg,#7a1f3d,#25091a)","Buhara yakınlarında doğdu; çocuk yaşta ilim öğrenen dâhi hekim ve filozof.",["El-Kanun fi’t-Tıb, Avrupa üniversitelerinde yüzyıllarca okutuldu.","Şifa adlı eseri felsefe ve bilimi kapsayan dev bir ansiklopedidir.","Bulaşıcı hastalıklar ve ruh sağlığı konularında önemli gözlemler yaptı."]],
+["Cezeri","Mühendislik · Otomatlar","1136 – 1206","⚙️","linear-gradient(160deg,#546e7a,#161f23)","Artuklu sarayında çalışan, Cizre’li mucit ve makine mühendisi.",["Kitabü’l-Hiyel adlı eserinde onlarca mekanik düzeneği anlattı.","Su saatleri ve otomatik makineleriyle robotbilimin öncüleri arasında anılır.","Krank-biyel mili gibi makine elemanlarının fikir babalarından sayılır."]],
+["Uluğ Bey","Hükümdar · Astronom","1394 – 1449","🔭","linear-gradient(160deg,#1b2f7a,#080d25)","Timur’un torunu; Semerkant’ı bilim merkezine çeviren hükümdar-bilgin.",["Semerkant’ta büyük bir rasathane ve medrese kurdurdu.","Zic-i Gürgani’de yüzlerce yıldızın konumunu yüksek doğrulukla kaydetti.","Hükümdarlığı sırasında bilim insanlarını çevresinde topladı."]],
+["Ali Kuşçu","Astronomi · Matematik","1403 – 1474","🌙","linear-gradient(160deg,#3a3a8a,#0e0e26)","Semerkant’ta Uluğ Bey’in yanında yetişen, sonra Osmanlı’ya geçen bilgin.",["Uluğ Bey’in ölümünden sonra Fatih Sultan Mehmed zamanında İstanbul’a geldi.","Astronomi ve matematikteki çalışmalarıyla Osmanlı bilim hayatını etkiledi.","İstanbul’da vefat etti; Eyüpsultan’da yatmaktadır."]],
+["Mimar Sinan","Mimarlık · Osmanlı","~1489 – 1588","🕌","linear-gradient(160deg,#8a6a1d,#2a1f08)","Kayseri Ağırnas’ta doğdu; yaklaşık yarım asır boyunca baş mimar olarak görev yaptı.",["Şehzade, Süleymaniye ve Selimiye eserlerini kendi “çıraklık, kalfalık, ustalık” eserleri olarak anar.","Yüzlerce cami, medrese, köprü ve hamam inşa etti.","Selimiye Camii 2011’de UNESCO Dünya Mirası Listesi’ne girdi."]]
+];
+const f=document.getElementById('feed');
+f.innerHTML=D.map((d,i)=>`<section class="card" style="background:${d[4]}"><span class="tag">${d[1]}</span><div class="emoji">${d[3]}</div><h2>${d[0]}</h2><div class="years">${d[2]}</div><p class="lead">${d[5]}</p><ul>${d[6].map(x=>`<li>${x}</li>`).join('')}</ul>${i<D.length-1?`<div class="hint">↑ Kaydır: ${D[i+1][0]}</div>`:`<div class="hint">Başa dönmek için ↑ yukarı kaydır</div>`}</section>`).join('');
+const cnt=document.getElementById('cnt'),bar=document.getElementById('bar');
+function upd(){const i=Math.round(f.scrollTop/f.clientHeight);cnt.textContent=(i+1)+' / '+D.length;bar.style.width=((i+1)/D.length*100)+'%'}
+f.addEventListener('scroll',upd);upd();
+document.getElementById('go').onclick=()=>{document.getElementById('intro').classList.add('gone');f.scrollTop=0};
+addEventListener('keydown',e=>{if(e.key==='ArrowDown')f.scrollBy({top:f.clientHeight,behavior:'smooth'});if(e.key==='ArrowUp')f.scrollBy({top:-f.clientHeight,behavior:'smooth'})});
+</script></body></html>
